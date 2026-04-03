@@ -1,0 +1,64 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// --- GLOBAL VARIABLES ---
+let scene, camera, renderer, controls;
+let star;
+
+
+let mass = 1.0;
+
+
+const container = document.getElementById('canvas-container');
+const massSlider = document.getElementById('mass-slider');
+const massVal = document.getElementById('mass-val');
+const triggerBtn = document.getElementById('trigger-btn');
+const resetBtn = document.getElementById('reset-btn');
+const classVal = document.getElementById('class-val');
+const statusVal = document.getElementById('status');
+
+function init() {
+    scene = new THREE.Scene();
+
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 5000;
+    const posArray = new Float32Array(starCount * 3);
+
+    for (let i = 0; i < starCount * 3; i++) {
+        posArray[i] = (Math.random() - 0.5) * 100;
+    }
+
+    starGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+    const starMat = new THREE.PointsMaterial({ size: 0.02, color: 0xffffff });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 5;
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    const light = new THREE.PointLight(0xffffff, 2);
+    light.position.set(5, 5, 5);
+    scene.add(light);
+    createStar()
+    animate();
+}
+init()
+
+
+
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    controls.update(); // optional but needed for smooth controls
+    renderer.render(scene, camera);
+}
+
